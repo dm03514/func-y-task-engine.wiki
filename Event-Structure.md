@@ -15,3 +15,9 @@ max_timeout: 240000
 name: single_http_request_test
 version: "1"
 ```
+
+# event_fulfillment_strategy
+
+# transition_conditions
+
+# initiators
