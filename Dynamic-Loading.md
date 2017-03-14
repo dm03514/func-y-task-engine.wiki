@@ -30,5 +30,12 @@ Each of the event sections: `event_fulfillment_strategy`, `transition_conditions
 funcytestengine/
 ├── event_fulfillment
 ├── initiators
+│   ├── http.py
+│   ├── __init__.py
+│   ├── noop.py
+│   ├── nsq.py
+│   ├── postgres.py
 └── transition_conditions
 ```
+
+After YAML is parsed and as the state machine is being constructed, the parser will look in the `initiators.http` file and then access the `HTTPInitiator` attribute.
