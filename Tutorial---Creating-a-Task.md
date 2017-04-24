@@ -90,7 +90,7 @@ Incrementally validating each state during testing may help keep your full head 
 2017-04-24 18:30:06,981 - funcytaskengine.engine - DEBUG - {'message': 'task_execution_finished'}
 {'max_timeout': 10, 'version': '1', 'name': 'ENVVAR_UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic'}]}
 ```
-
+Above shows the output of our very first test execution!!!  Output is very verbose currently.  Above lists all the state transitions that the task went through.  In the middle we can see   
 - Send a message to the test topic
 - Subscribe to the test test topic
 - Wait until we receive a message from the test topic
