@@ -43,10 +43,21 @@ Metadata is stored as top level attributes in the task definition.  For our task
 
 ```yaml
 ---
-
-
 max_timeout: 10
 name: ENVVAR_UUID_nsq_postgres_assertions
 version: "1"
+events:
 ```
 When `max_timeout` is reached the task engine will stop any running states and return a failure to the user.
+
+## Defining task states
+
+Next we'll have to define each state of our task.  Since we are testing nsq and postgres we'll:
+
+- Create a nsq test topic if it doesn't exit
+
+- Send a message to the test topic
+- Subscribe to the test test topic
+- Wait until we receive a message from the test topic
+- Insert a record into postgres
+- Retrieve a record from postgres
