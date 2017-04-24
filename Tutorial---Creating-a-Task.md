@@ -7,8 +7,8 @@ The task we create will be used as a functional test for func-y task engine itse
 - Install python requirments
 - Creating a yaml file to house our task
 - Start the services the task depends on
-- Defining the states of our task
 - Defining metadata associated with the task
+- Defining the states of our task
 - Incrementally developing task
 - Debugging Task
 - Running tasks as a unit test
@@ -37,3 +37,16 @@ Our task will be interacting with nsq and postgres through their public interfac
 
 This will start nsqd and postgres.
 
+## Define the task metadata
+
+Metadata is stored as top level attributes in the task definition.  For our task we'll specify a `max_timeout` for this task. A version (not used) and a task name:
+
+```yaml
+---
+
+
+max_timeout: 10
+name: ENVVAR_UUID_nsq_postgres_assertions
+version: "1"
+```
+When `max_timeout` is reached the task engine will stop any running states and return a failure to the user.
