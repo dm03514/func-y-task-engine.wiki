@@ -227,3 +227,20 @@ By now this should start looking familiar.  We query postgres for the record we 
 
 Debugging with the stdout runner (`python bin/funcy-task-engine.py run -t tests/funcy/envvar-uuid-nsq-postgres.yml`) is relatively straightforward by dropping into a python debugger at any part of the code to figure out what is going wrong.  
 
+## Running tasks as tests
+
+func-y task engine can provide a lot of value when it is integrated as a build step into your CI process.  To do this it needs to report on task results.  The built in bin script provides a command to execute a single test, or a configuration file, containing multiple tests, as a test suite, and report on their output using junit xml.
+
+`python bin/funcy-task-engine.py xmltest -t tests/funcy/envvar-uuid-nsq-postgres.yml`
+
+```
+----------------------------------------------------------------------
+Ran 1 test in 0.297s
+
+OK
+
+Generating XML reports...
+```
+
+Right now reports are saved to `test-reports`
+
