@@ -204,3 +204,26 @@ vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ psql -h local
 ```
 
 - **Retrieve a record from postgres**
+Now that we have unique data, let's make assertions on it.  The final state in our task is:
+```
+  - name: assert_message_in_postgres
+    initiator:
+        type: postgres.SelectInitiator
+        query: >
+          SELECT * FROM article WHERE article_desc='$UUID_STRING_1'
+        connection_string: "dbname=postgres host=localhost user=postgres"
+    transition_conditions:
+        - type: assertions.LengthEqual
+          length: 1
+```
+By now this should start looking familiar.  We query postgres for the record we inserted in the previous state.  The test only passes if there is a single row matching.  The above introduces a lot of task engine concepts, that will be described more in depth in other pages of the wiki:
+
+- template preprocessors
+- initiator
+- transition_conditions
+- event_fulfillment_strategies
+
+## Debugging
+
+Debugging with the stdout runner (`python bin/funcy-task-engine.py run -t tests/funcy/envvar-uuid-nsq-postgres.yml`) is relatively straightforward by dropping into a python debugger at any part of the code to figure out what is going wrong.  
+
