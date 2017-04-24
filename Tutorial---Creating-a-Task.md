@@ -106,6 +106,38 @@ Health: OK
 ```
 
 - **Send a message to the test topic**
+```yaml
+  - name: publish_message
+    initiator:
+      type: nsq.NSQPublisherInitiator
+      message: >
+          {
+                "key1": "really_cool_message",
+                "key2": "really_cool_message_2"
+          }
+      nsqd_address: localhost
+      topic: "funcy_task"
+```
+The above publishes the message on the `funcy_task` topic.
+Running the task again shows us the message has been published:
+```
+2017-04-24 19:02:15,650 - funcytaskengine.initiators.nsq - DEBUG - {'message': 'publishing_message_nsq'}
+2017-04-24 19:02:15,650 - urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost
+2017-04-24 19:02:15,652 - urllib3.connectionpool - DEBUG - http://localhost:4151 "POST /put?topic=funcy_task HTTP/1.1" 200 2
+2017-04-24 19:02:15,671 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+```
+And in nsqd:
+```
+$ curl http://localhost:4151/stats
+nsqd v0.3.8 (built w/go1.6.2)
+start_time 2017-04-24T19:01:42Z
+uptime 48m21.07915312s
+
+Health: OK
+
+   [funcy_task     ] depth: 1     be-depth: 0     msgs: 1        e2e%:
+```
+
 - **Subscribe to the test test topic**
 - **Wait until we receive a message from the test topic**
 - **Insert a record into postgres**
