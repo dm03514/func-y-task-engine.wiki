@@ -54,7 +54,8 @@ When `max_timeout` is reached the task engine will stop any running states and r
 
 Next we'll have to define each state of our task.  Since we are testing nsq and postgres we'll:
 
-- Create a nsq test topic if it doesn't exit
+- **Create a nsq test topic if it doesn't exist**
+
 Each item in the `events` yaml represents a single state in a linear state progression.  The first state will always be executed and complete, before the second state; the second state will come before the third, etc.
 ```yaml
 ---
@@ -104,8 +105,8 @@ Health: OK
    [funcy_task     ] depth: 0     be-depth: 0     msgs: 0        e2e%:
 ```
 
-- Send a message to the test topic
-- Subscribe to the test test topic
-- Wait until we receive a message from the test topic
-- Insert a record into postgres
-- Retrieve a record from postgres
+- **Send a message to the test topic**
+- **Subscribe to the test test topic**
+- **Wait until we receive a message from the test topic**
+- **Insert a record into postgres**
+- **Retrieve a record from postgres**
