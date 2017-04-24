@@ -244,3 +244,7 @@ Generating XML reports...
 
 Right now reports are saved to `test-reports`
 
+The full task can be found:
+https://github.com/dm03514/func-y-task-engine/blob/master/tests/funcy/envvar-uuid-nsq-postgres.yml
+And is part of development regression verification :) 
+
