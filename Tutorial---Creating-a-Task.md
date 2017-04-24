@@ -4,8 +4,9 @@ In this tutorial, we will create, develop and execute a new task.
 
 The task we create will be used as a functional test for func-y task engine itself.  Creating a task consists of:
 
-- install python requirments
+- Install python requirments
 - Creating a yaml file to house our task
+- Start the services the task depends on
 - Defining the states of our task
 - Defining metadata associated with the task
 - Incrementally developing task
@@ -29,4 +30,10 @@ We are going to be cross-cutting a number of features:
 
 Because of this we'll name our test `envvar-uuid-nsq-postgres.yml`
 
+## Start Services
+Our task will be interacting with nsq and postgres through their public interfaces.  [docker-compose](https://docs.docker.com/compose/overview/) is used to manage test dependencies.  To bring up local services to test against, navigate to the func-y-task-engine root directory and run:
+
+`docker-compose up`
+
+This will start nsqd and postgres.
 
