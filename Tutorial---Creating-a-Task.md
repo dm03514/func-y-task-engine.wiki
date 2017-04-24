@@ -50,11 +50,24 @@ events:
 ```
 When `max_timeout` is reached the task engine will stop any running states and return a failure to the user.
 
-## Defining task states
+## Defining task states/ Incremental Development
 
 Next we'll have to define each state of our task.  Since we are testing nsq and postgres we'll:
 
 - Create a nsq test topic if it doesn't exit
+Each item in the `events` yaml represents a single state in a linear state progression.  The first state will always be executed and complete, before the second state; the second state will come before the third, etc.
+```yaml
+---
+max_timeout: 10
+name: ENVVAR_UUID_nsq_postgres_assertions
+version: "1"
+events:
+  - name: create_nsq_topic
+    initiator:
+      method: post
+      type: http.HTTPInitiator
+      url: "http://localhost:4151/topic/create?topic=funcy_task"
+```
 
 - Send a message to the test topic
 - Subscribe to the test test topic
