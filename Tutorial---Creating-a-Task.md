@@ -35,7 +35,7 @@ Our task will be interacting with nsq and postgres through their public interfac
 
 `docker-compose up`
 
-This will start nsqd and postgres.
+This will start nsqd and postgres, and apply postgres table fixtures.
 
 ## Define the task metadata
 
