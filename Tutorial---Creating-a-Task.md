@@ -138,7 +138,7 @@ Health: OK
    [funcy_task     ] depth: 1     be-depth: 0     msgs: 1        e2e%:
 ```
 
-- **Subscribe to the test test topic**
+- **Subscribe to the test test topic / Wait until we receive a message from the test topic**
 ```  - name: pull_single_message
     event_fulfillment_strategy:
       type: nsq.NSQStreamingFulfillment
@@ -166,6 +166,6 @@ The above state subscribes to the `funcy_task` topic for the `test` channel and 
 2017-04-24 19:57:53,767 - gnsq.reader.funcy_task.test - DEBUG - closing 1 worker(s)
 2017-04-24 19:57:53,767 - gnsq.reader.funcy_task.test - DEBUG - closing 1 connection(s)
 ```
-- **Wait until we receive a message from the test topic**
 - **Insert a record into postgres**
+
 - **Retrieve a record from postgres**
