@@ -168,4 +168,39 @@ The above state subscribes to the `funcy_task` topic for the `test` channel and 
 ```
 - **Insert a record into postgres**
 
+```
+  - name: insert_article_into_postgres
+    initiator:
+        type: postgres.QueryInitiator
+        query: >
+          INSERT INTO article (article_name, article_desc)
+          VALUES ('test', '$UUID_STRING_1')
+        connection_string: "dbname=postgres host=localhost user=postgres"
+```
+The above executes the query and transitions immediately to the next state.  Additionally, it uses a template preprocessor `$UUID_STRING_1` to create unique data.  This value will be replaced with a uuid4 hex string.  Every instance of this variable will be replaced with the same uuid4 string.
+
+There's not much logging other than the state machine logs:
+```
+2017-04-24 20:17:18,496 - transitions.core - DEBUG - Entering state insert_article_into_postgres. Processing callbacks...
+2017-04-24 20:17:18,496 - transitions.core - INFO - Entered state insert_article_into_postgres
+2017-04-24 20:17:18,516 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-04-24 20:17:18,516 - transitions.core - DEBUG - Initiating transition from state insert_article_into_postgres to state finished...
+2017-04-24 20:17:18,516 - transitions.core - DEBUG - Exiting state insert_article_into_postgres. Processing callbacks...
+2017-04-24 20:17:18,516 - transitions.core - INFO - Exited state insert_article_into_postgres
+```
+But if you check your local postgres you'll see a new record added (before and after included):
+
+```
+vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ psql -h localhost -U postgres -d postgres -c "select * from article"
+ article_id | article_name | article_desc | date_added
+------------+--------------+--------------+------------
+(0 rows)
+
+vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ psql -h localhost -U postgres -d postgres -c "select * from article"
+ article_id | article_name |           article_desc           | date_added
+------------+--------------+----------------------------------+------------
+          3 | test         | 5d729f1146ae4806aaedde143bba8d44 |
+(1 row)
+```
+
 - **Retrieve a record from postgres**
