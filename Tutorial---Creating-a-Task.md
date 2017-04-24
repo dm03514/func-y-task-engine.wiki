@@ -68,6 +68,28 @@ events:
       type: http.HTTPInitiator
       url: "http://localhost:4151/topic/create?topic=funcy_task"
 ```
+Incrementally validating each state during testing may help keep your full head of hair in tact.  func-y task engine provides a command line utility for executing a single test or a collection of tests, and reporting on the test execution.
+
+```
+(funcytestengine) vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ python bin/funcy-task-engine.py run -t tests/funcy/envvar-uuid-nsq-postgres.yml
+2017-04-24 18:30:06,956 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
+2017-04-24 18:30:06,956 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-04-24 18:30:06,956 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
+2017-04-24 18:30:06,957 - transitions.core - DEBUG - Exiting state pending. Processing callbacks...
+2017-04-24 18:30:06,957 - transitions.core - INFO - Exited state pending
+2017-04-24 18:30:06,957 - transitions.core - DEBUG - Entering state create_nsq_topic. Processing callbacks...
+2017-04-24 18:30:06,957 - transitions.core - INFO - Entered state create_nsq_topic
+2017-04-24 18:30:06,965 - requests.packages.urllib3.connectionpool - INFO - Starting new HTTP connection (1): localhost
+2017-04-24 18:30:06,976 - requests.packages.urllib3.connectionpool - DEBUG - "POST /topic/create?topic=funcy_task HTTP/1.1" 200 0
+2017-04-24 18:30:06,980 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-04-24 18:30:06,980 - transitions.core - DEBUG - Initiating transition from state create_nsq_topic to state finished...
+2017-04-24 18:30:06,980 - transitions.core - DEBUG - Exiting state create_nsq_topic. Processing callbacks...
+2017-04-24 18:30:06,980 - transitions.core - INFO - Exited state create_nsq_topic
+2017-04-24 18:30:06,980 - transitions.core - DEBUG - Entering state finished. Processing callbacks...
+2017-04-24 18:30:06,981 - transitions.core - INFO - Entered state finished
+2017-04-24 18:30:06,981 - funcytaskengine.engine - DEBUG - {'message': 'task_execution_finished'}
+{'max_timeout': 10, 'version': '1', 'name': 'ENVVAR_UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic'}]}
+```
 
 - Send a message to the test topic
 - Subscribe to the test test topic
