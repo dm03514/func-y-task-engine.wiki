@@ -1,5 +1,5 @@
 # Transition Conditions
-- operate on a collection ie. `list`, even for single values
+- operate on a `Valuesable`
 
 ### Assertions
 - do not mutate values
