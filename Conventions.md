@@ -8,5 +8,5 @@
 
 # Event Fulfillment
 - Must return either:
--- `EventSuccessDecoratorResult`
--- `EventFailureResult`
+    - `EventSuccessDecoratorResult`
+    - `EventFailureResult`
