@@ -10,3 +10,7 @@
 - Must return either:
     - `EventSuccessDecoratorResult`
     - `EventFailureResult`
+
+
+# Initiators
+- Returns an object which implements `Valueable`
