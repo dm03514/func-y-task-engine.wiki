@@ -26,10 +26,10 @@
 # Logging - Component
 There should be a uniformity across all protocols and conventions with what to expect on each logging level.
 
-### Debug
+- *Debug*
 
-### Info
+- Info
 
-### Warning
+- Warning
 
-### Error
+- Error
