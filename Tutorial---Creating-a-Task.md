@@ -4,7 +4,7 @@ In this tutorial, we will create, develop and execute a new task.
 
 The task we create will be used as a functional test for func-y task engine itself.  Creating a task consists of:
 
-- Install python requirments
+- Installing Func-y
 - Creating a yaml file to house our task
 - Start the services the task depends on
 - Defining metadata associated with the task
@@ -13,27 +13,56 @@ The task we create will be used as a functional test for func-y task engine itse
 - Debugging Task
 - Running tasks as a unit test
 
-## Install python requirements
-Func-y is written in python using gevent.  Unfortunately there aren't enough abstractions to insulate you from it yet.  To get started install all the python requirements using `pip install -r requirements.txt`. 
+## Installing Func-y
+This tutorial will walk through creating a test using the docker func-y.  But the same instructions apply for installing from source.
+
+### Using docker
+- `docker pull dm03514/funcytaskengine`
+
+### From source
+Func-y is written in python using gevent.  Unfortunately there aren't enough abstractions to insulate you from it yet.  To get started install all the python requirements using: 
+- `pip install -r requirements.txt`
+- `python setup.py install`
 
 ## Creating a Yaml file
 For this tutorial, we are creating a func-y task to test func-y task engine itself.
 Func-y tasks can live anywhere in your project but we'll be putting ours in:
 
-`func-y-task-engine/tests/funcy/`
+`./tests/funcy/`
 We are going to be cross-cutting a number of features: 
 
-- env var preprocessing
 - UUID preprocessing
 - nsq plugin
 - postgres plugin
 
-Because of this we'll name our test `envvar-uuid-nsq-postgres.yml`
+Because of this we'll name our test `uuid-nsq-postgres.yml`
 
 ## Start Services
 Our task will be interacting with nsq and postgres through their public interfaces.  [docker-compose](https://docs.docker.com/compose/overview/) is used to manage test dependencies.  To bring up local services to test against, navigate to the func-y-task-engine root directory and run:
 
-`docker-compose up`
+```
+$ make start-functional-stack
+
+docker-compose down
+Stopping nsqadmin ... done
+Stopping nsqlookupd ... done
+Stopping nsqd ... done
+Stopping postgres ... done
+Removing nsqadmin ... done
+Removing nsqlookupd ... done
+Removing nsqd ... done
+Removing postgres ... done
+Removing network funcytaskengine_default
+docker-compose up -d
+Creating network "funcytaskengine_default" with the default driver
+Creating nsqlookupd
+Creating nsqadmin
+Creating postgres
+Creating nsqd
+./bin/wait-for-it.sh localhost:5432
+wait-for-it.sh: waiting 15 seconds for localhost:5432
+wait-for-it.sh: localhost:5432 is available after 0 seconds
+```
 
 This will start nsqd and postgres, and apply postgres table fixtures.
 
@@ -44,7 +73,7 @@ Metadata is stored as top level attributes in the task definition.  For our task
 ```yaml
 ---
 max_timeout: 10
-name: ENVVAR_UUID_nsq_postgres_assertions
+name: UUID_nsq_postgres_assertions
 version: "1"
 events:
 ```
@@ -60,7 +89,7 @@ Each item in the `events` yaml represents a single state in a linear state progr
 ```yaml
 ---
 max_timeout: 10
-name: ENVVAR_UUID_nsq_postgres_assertions
+name: UUID_nsq_postgres_assertions
 version: "1"
 events:
   - name: create_nsq_topic
@@ -72,7 +101,7 @@ events:
 Incrementally validating each state during testing may help keep your full head of hair in tact.  func-y task engine provides a command line utility for executing a single test or a collection of tests, and reporting on the test execution.
 
 ```
-(funcytestengine) vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ python bin/funcy-task-engine.py run -t tests/funcy/envvar-uuid-nsq-postgres.yml
+$ docker run -v `pwd`/tests/funcy:/tmp/funcy -it funcytaskengine funcy-task-engine.py run -t /tmp/funcy/uuid-nsq-postgres.yml.yml
 2017-04-24 18:30:06,956 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
 2017-04-24 18:30:06,956 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
 2017-04-24 18:30:06,956 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
@@ -89,7 +118,7 @@ Incrementally validating each state during testing may help keep your full head 
 2017-04-24 18:30:06,980 - transitions.core - DEBUG - Entering state finished. Processing callbacks...
 2017-04-24 18:30:06,981 - transitions.core - INFO - Entered state finished
 2017-04-24 18:30:06,981 - funcytaskengine.engine - DEBUG - {'message': 'task_execution_finished'}
-{'max_timeout': 10, 'version': '1', 'name': 'ENVVAR_UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic'}]}
+{'max_timeout': 10, 'version': '1', 'name': 'UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic'}]}
 ```
 Above shows the output of our very first test execution!!!  Output is very verbose currently.  Above lists all the state transitions that the task went through.  In the middle we can see we made a POST request to our local nsqd over its http port, and it resulted in a 200!
 
@@ -191,12 +220,12 @@ There's not much logging other than the state machine logs:
 But if you check your local postgres you'll see a new record added (before and after included):
 
 ```
-vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ psql -h localhost -U postgres -d postgres -c "select * from article"
+$ psql -h localhost -U postgres -d postgres -c "select * from article"
  article_id | article_name | article_desc | date_added
 ------------+--------------+--------------+------------
 (0 rows)
 
-vagrant@vagrant-ubuntu-trusty-64:/vagrant_data/func-y-task-engine$ psql -h localhost -U postgres -d postgres -c "select * from article"
+$ psql -h localhost -U postgres -d postgres -c "select * from article"
  article_id | article_name |           article_desc           | date_added
 ------------+--------------+----------------------------------+------------
           3 | test         | 5d729f1146ae4806aaedde143bba8d44 |
@@ -225,13 +254,13 @@ By now this should start looking familiar.  We query postgres for the record we 
 
 ## Debugging
 
-Debugging with the stdout runner (`python bin/funcy-task-engine.py run -t tests/funcy/envvar-uuid-nsq-postgres.yml`) is relatively straightforward by dropping into a python debugger at any part of the code to figure out what is going wrong.  
+Debugging with the stdout runner (`python bin/funcy-task-engine.py run -t tests/funcy/uuid-nsq-postgres.yml`) is relatively straightforward by dropping into a python debugger at any part of the code to figure out what is going wrong.  
 
 ## Running tasks as tests
 
 func-y task engine can provide a lot of value when it is integrated as a build step into your CI process.  To do this it needs to report on task results.  The built in bin script provides a command to execute a single test, or a configuration file, containing multiple tests, as a test suite, and report on their output using junit xml.
 
-`python bin/funcy-task-engine.py xmltest -t tests/funcy/envvar-uuid-nsq-postgres.yml`
+`python bin/funcy-task-engine.py xmltest -t tests/funcy/uuid-nsq-postgres.yml`
 
 ```
 ----------------------------------------------------------------------
@@ -245,6 +274,6 @@ Generating XML reports...
 Right now reports are saved to `test-reports`
 
 The full task can be found:
-https://github.com/dm03514/func-y-task-engine/blob/master/tests/funcy/envvar-uuid-nsq-postgres.yml
+https://github.com/dm03514/func-y-task-engine/blob/master/tests/funcy/uuid-nsq-postgres.yml
 And is part of development regression verification :) 
 
