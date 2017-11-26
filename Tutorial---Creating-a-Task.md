@@ -168,7 +168,7 @@ Traceback (most recent call last):
 AssertionError
 ```
 
-We can confirm that the test topic was created by querying local nsqd:
+After changing back the status_code assertion to `200`, We can confirm that the test topic was created by querying local nsqd:
 ```
 $ curl http://localhost:4151/stats
 nsqd v1.0.0-compat (built w/go1.8)
@@ -214,7 +214,8 @@ Health: OK
 ```
 
 - **Subscribe to the test test topic / Wait until we receive a message from the test topic**
-```  - name: pull_single_message
+```  
+  - name: pull_single_message
     event_fulfillment_strategy:
       type: nsq.NSQStreamingFulfillment
       topic: funcy_task
