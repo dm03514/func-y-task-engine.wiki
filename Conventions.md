@@ -14,7 +14,6 @@
 
 ## Unit Tests
 - Test for success case and return type assertion
-- Test on the failure case and return type assertion
 
 
 # Initiators
