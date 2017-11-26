@@ -23,5 +23,5 @@ Specifies an action to execute after transitioning to an event.
 
 ### Transition Conditions
 - `initialize()` with `Valuesable`
-- `apply()`
-- 
+- `apply()` wraps the original result with each conditions application, or raises `ConditionNotMet`
+- Access applied conditions through `conditions.values()` 
