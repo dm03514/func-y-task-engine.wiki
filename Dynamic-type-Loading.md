@@ -10,8 +10,9 @@ Take the following event for example:
        type: poll.PollerFulfillment
        frequency_ms: 200
     transition_conditions:
-      - type: http.HTTPStatusCodeCondition
-        status_code: 200
+       - type: assertions.Equal
+         value_property: status_code
+         to_equal: 200
     initiator:
       method: get
       type: http.HTTPInitiator
