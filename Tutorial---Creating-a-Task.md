@@ -98,31 +98,75 @@ events:
       method: post
       type: http.HTTPInitiator
       url: "http://localhost:4151/topic/create?topic=funcy_task"
+    transition_conditions:
+      - type: assertions.Equal
+        value_property: status_code
+        to_equal: 200
 ```
 Incrementally validating each state during testing may help keep your full head of hair in tact.  func-y task engine provides a command line utility for executing a single test or a collection of tests, and reporting on the test execution.
 
 ```
 $ docker run --network=host -v `pwd`/tests/funcy:/tmp/funcy -it funcytaskengine funcy-task-engine.py run -t /tmp/funcy/uuid-nsq-postgres.yml
-{'max_timeout': 10, 'version': '1', 'name': 'UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic'}]}
-2017-11-26 23:19:58,636 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
-2017-11-26 23:19:58,637 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
-2017-11-26 23:19:58,637 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
-2017-11-26 23:19:58,637 - transitions.core - DEBUG - Exiting state pending. Processing callbacks...
-2017-11-26 23:19:58,637 - transitions.core - INFO - Exited state pending
-2017-11-26 23:19:58,637 - transitions.core - DEBUG - Entering state create_nsq_topic. Processing callbacks...
-2017-11-26 23:19:58,637 - transitions.core - INFO - Entered state create_nsq_topic
-2017-11-26 23:19:58,637 - funcytaskengine.event_fulfillment.noop - DEBUG - {'initiator': <funcytaskengine.initiators.http.HTTPInitiator object at 0x7f712992a990>, 'conditions': <funcytaskengine.transition_conditions.TransitionConditions object at 0x7f7128531550>}
-2017-11-26 23:19:58,639 - requests.packages.urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost
-2017-11-26 23:19:58,646 - requests.packages.urllib3.connectionpool - DEBUG - http://localhost:4151 "POST /topic/create?topic=funcy_task HTTP/1.1" 200 0
-2017-11-26 23:19:58,648 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
-2017-11-26 23:19:58,649 - transitions.core - DEBUG - Initiating transition from state create_nsq_topic to state finished...
-2017-11-26 23:19:58,649 - transitions.core - DEBUG - Exiting state create_nsq_topic. Processing callbacks...
-2017-11-26 23:19:58,649 - transitions.core - INFO - Exited state create_nsq_topic
-2017-11-26 23:19:58,649 - transitions.core - DEBUG - Entering state finished. Processing callbacks...
-2017-11-26 23:19:58,649 - transitions.core - INFO - Entered state finished
-2017-11-26 23:19:58,649 - funcytaskengine.engine - DEBUG - {'status': 'SUCCESS', 'message': 'task_execution_finished'}
+{'max_timeout': 10, 'version': '1', 'name': 'UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic', 'transition_conditions': [{'to_equal': 200, 'value_property': 'status_code', 'type': 'assertions.Equal'}]}]}
+2017-11-26 23:24:21,143 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
+2017-11-26 23:24:21,143 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-11-26 23:24:21,143 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
+2017-11-26 23:24:21,143 - transitions.core - DEBUG - Exiting state pending. Processing callbacks...
+2017-11-26 23:24:21,144 - transitions.core - INFO - Exited state pending
+2017-11-26 23:24:21,144 - transitions.core - DEBUG - Entering state create_nsq_topic. Processing callbacks...
+2017-11-26 23:24:21,144 - transitions.core - INFO - Entered state create_nsq_topic
+2017-11-26 23:24:21,149 - funcytaskengine.event_fulfillment.noop - DEBUG - {'initiator': <funcytaskengine.initiators.http.HTTPInitiator object at 0x7fc0e5ab9990>, 'conditions': <funcytaskengine.transition_conditions.TransitionConditions object at 0x7fc0e46c0590>}
+2017-11-26 23:24:21,151 - requests.packages.urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost
+2017-11-26 23:24:21,162 - requests.packages.urllib3.connectionpool - DEBUG - http://localhost:4151 "POST /topic/create?topic=funcy_task HTTP/1.1" 200 0
+2017-11-26 23:24:21,163 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-11-26 23:24:21,164 - transitions.core - DEBUG - Initiating transition from state create_nsq_topic to state finished...
+2017-11-26 23:24:21,164 - transitions.core - DEBUG - Exiting state create_nsq_topic. Processing callbacks...
+2017-11-26 23:24:21,164 - transitions.core - INFO - Exited state create_nsq_topic
+2017-11-26 23:24:21,164 - transitions.core - DEBUG - Entering state finished. Processing callbacks...
+2017-11-26 23:24:21,164 - transitions.core - INFO - Entered state finished
+2017-11-26 23:24:21,164 - funcytaskengine.engine - DEBUG - {'status': 'SUCCESS', 'message': 'task_execution_finished'}
 ```
-Above shows the output of our very first test execution!!!  Output is very verbose currently.  Above lists all the state transitions that the task went through.  In the middle we can see we made a POST request to our local nsqd over its http port, and it resulted in a 200!
+Above shows the output of our very first test execution!!!  Above lists all the state transitions that the task went through.  In the middle we can see we made a POST request to our local nsqd over its http port, and it resulted in a 200!
+
+Updating the status code to equal 444 will display what a failure looks like.
+
+```
+    transition_conditions:
+      - type: assertions.Equal
+        value_property: status_code
+        to_equal: 444
+```
+
+```
+$ docker run --network=host -v `pwd`/tests/funcy:/tmp/funcy -it funcytaskengine funcy-task-engine.py run -t /tmp/funcy/uuid-nsq-postgres.yml
+{'max_timeout': 10, 'version': '1', 'name': 'UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic', 'transition_conditions': [{'to_equal': 444, 'value_property': 'status_code', 'type': 'assertions.Equal'}]}]}
+2017-11-26 23:26:36,362 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
+2017-11-26 23:26:36,362 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-11-26 23:26:36,362 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
+2017-11-26 23:26:36,362 - transitions.core - DEBUG - Exiting state pending. Processing callbacks...
+2017-11-26 23:26:36,362 - transitions.core - INFO - Exited state pending
+2017-11-26 23:26:36,363 - transitions.core - DEBUG - Entering state create_nsq_topic. Processing callbacks...
+2017-11-26 23:26:36,363 - transitions.core - INFO - Entered state create_nsq_topic
+2017-11-26 23:26:36,363 - funcytaskengine.event_fulfillment.noop - DEBUG - {'initiator': <funcytaskengine.initiators.http.HTTPInitiator object at 0x7f03ee913990>, 'conditions': <funcytaskengine.transition_conditions.TransitionConditions object at 0x7f03ed51a590>}
+2017-11-26 23:26:36,366 - requests.packages.urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost
+2017-11-26 23:26:36,379 - requests.packages.urllib3.connectionpool - DEBUG - http://localhost:4151 "POST /topic/create?topic=funcy_task HTTP/1.1" 200 0
+2017-11-26 23:26:36,384 - funcytaskengine.machine - ERROR - {'event_name': 'create_nsq_topic', 'message': 'event_execution_error', 'exception': AssertionError('444 != 200',), 'stack': 'Traceback (most recent call last):\n  File "build/bdist.linux-x86_64/egg/funcytaskengine/machine.py", line 92, in run\n    result = event.execute(event_results=self.event_results)\n  File "build/bdist.linux-x86_64/egg/funcytaskengine/machine.py", line 52, in execute\n    result = self.fulfillment.run(self.initiator, self.conditions, **kwargs)\n  File "build/bdist.linux-x86_64/egg/funcytaskengine/transition_conditions/__init__.py", line 19, in decorated\n    conditions.apply()\n  File "build/bdist.linux-x86_64/egg/funcytaskengine/transition_conditions/__init__.py", line 58, in apply\n    self.vs = con.apply(self.vs)\n  File "build/bdist.linux-x86_64/egg/funcytaskengine/transition_conditions/assertions.py", line 86, in apply\n    assert self.to_equal == to_assert, \'{} != {}\'.format(self.to_equal, to_assert)\nAssertionError: 444 != 200\n'}
+2017-11-26 23:26:36,384 - funcytaskengine.engine - DEBUG - {'message': 'task_failure'}
+Traceback (most recent call last):
+  File "/usr/local/bin/funcy-task-engine.py", line 4, in <module>
+    __import__('pkg_resources').run_script('funcy-task-engine==0.0.1.dev0', 'funcy-task-engine.py')
+  File "/usr/local/lib/python2.7/site-packages/pkg_resources/__init__.py", line 748, in run_script
+    self.require(requires)[0].run_script(script_name, ns)
+  File "/usr/local/lib/python2.7/site-packages/pkg_resources/__init__.py", line 1524, in run_script
+    exec(script_code, namespace, namespace)
+  File "/usr/local/lib/python2.7/site-packages/funcy_task_engine-0.0.1.dev0-py2.7.egg/EGG-INFO/scripts/funcy-task-engine.py", line 49, in <module>
+
+  File "/usr/local/lib/python2.7/site-packages/funcy_task_engine-0.0.1.dev0-py2.7.egg/EGG-INFO/scripts/funcy-task-engine.py", line 13, in run
+
+  File "build/bdist.linux-x86_64/egg/funcytaskengine/unittesttaskexecutor.py", line 114, in run
+  File "build/bdist.linux-x86_64/egg/funcytaskengine/unittesttaskexecutor.py", line 49, in test_individual
+AssertionError
+```
 
 We can confirm that the test topic was created by querying local nsqd:
 ```
