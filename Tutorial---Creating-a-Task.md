@@ -18,6 +18,7 @@ This tutorial will walk through creating a test using the docker func-y.  But th
 
 ### Using docker
 - `docker pull dm03514/funcytaskengine`
+- **this tutorial uses docker host networking as as shortcut to access local machines resources**
 
 ### From source
 Func-y is written in python using gevent.  Unfortunately there aren't enough abstractions to insulate you from it yet.  To get started install all the python requirements using: 
@@ -101,24 +102,25 @@ events:
 Incrementally validating each state during testing may help keep your full head of hair in tact.  func-y task engine provides a command line utility for executing a single test or a collection of tests, and reporting on the test execution.
 
 ```
-$ docker run -v `pwd`/tests/funcy:/tmp/funcy -it funcytaskengine funcy-task-engine.py run -t /tmp/funcy/uuid-nsq-postgres.yml.yml
-2017-04-24 18:30:06,956 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
-2017-04-24 18:30:06,956 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
-2017-04-24 18:30:06,956 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
-2017-04-24 18:30:06,957 - transitions.core - DEBUG - Exiting state pending. Processing callbacks...
-2017-04-24 18:30:06,957 - transitions.core - INFO - Exited state pending
-2017-04-24 18:30:06,957 - transitions.core - DEBUG - Entering state create_nsq_topic. Processing callbacks...
-2017-04-24 18:30:06,957 - transitions.core - INFO - Entered state create_nsq_topic
-2017-04-24 18:30:06,965 - requests.packages.urllib3.connectionpool - INFO - Starting new HTTP connection (1): localhost
-2017-04-24 18:30:06,976 - requests.packages.urllib3.connectionpool - DEBUG - "POST /topic/create?topic=funcy_task HTTP/1.1" 200 0
-2017-04-24 18:30:06,980 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
-2017-04-24 18:30:06,980 - transitions.core - DEBUG - Initiating transition from state create_nsq_topic to state finished...
-2017-04-24 18:30:06,980 - transitions.core - DEBUG - Exiting state create_nsq_topic. Processing callbacks...
-2017-04-24 18:30:06,980 - transitions.core - INFO - Exited state create_nsq_topic
-2017-04-24 18:30:06,980 - transitions.core - DEBUG - Entering state finished. Processing callbacks...
-2017-04-24 18:30:06,981 - transitions.core - INFO - Entered state finished
-2017-04-24 18:30:06,981 - funcytaskengine.engine - DEBUG - {'message': 'task_execution_finished'}
+$ docker run --network=host -v `pwd`/tests/funcy:/tmp/funcy -it funcytaskengine funcy-task-engine.py run -t /tmp/funcy/uuid-nsq-postgres.yml
 {'max_timeout': 10, 'version': '1', 'name': 'UUID_nsq_postgres_assertions', 'events': [{'initiator': {'url': 'http://localhost:4151/topic/create?topic=funcy_task', 'type': 'http.HTTPInitiator', 'method': 'post'}, 'name': 'create_nsq_topic'}]}
+2017-11-26 23:19:58,636 - funcytaskengine.engine - DEBUG - {'message': 'sending_first_state', 'first_state': 'create_nsq_topic'}
+2017-11-26 23:19:58,637 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-11-26 23:19:58,637 - transitions.core - DEBUG - Initiating transition from state pending to state create_nsq_topic...
+2017-11-26 23:19:58,637 - transitions.core - DEBUG - Exiting state pending. Processing callbacks...
+2017-11-26 23:19:58,637 - transitions.core - INFO - Exited state pending
+2017-11-26 23:19:58,637 - transitions.core - DEBUG - Entering state create_nsq_topic. Processing callbacks...
+2017-11-26 23:19:58,637 - transitions.core - INFO - Entered state create_nsq_topic
+2017-11-26 23:19:58,637 - funcytaskengine.event_fulfillment.noop - DEBUG - {'initiator': <funcytaskengine.initiators.http.HTTPInitiator object at 0x7f712992a990>, 'conditions': <funcytaskengine.transition_conditions.TransitionConditions object at 0x7f7128531550>}
+2017-11-26 23:19:58,639 - requests.packages.urllib3.connectionpool - DEBUG - Starting new HTTP connection (1): localhost
+2017-11-26 23:19:58,646 - requests.packages.urllib3.connectionpool - DEBUG - http://localhost:4151 "POST /topic/create?topic=funcy_task HTTP/1.1" 200 0
+2017-11-26 23:19:58,648 - funcytaskengine.engine - DEBUG - {'message': 'state_change_requested'}
+2017-11-26 23:19:58,649 - transitions.core - DEBUG - Initiating transition from state create_nsq_topic to state finished...
+2017-11-26 23:19:58,649 - transitions.core - DEBUG - Exiting state create_nsq_topic. Processing callbacks...
+2017-11-26 23:19:58,649 - transitions.core - INFO - Exited state create_nsq_topic
+2017-11-26 23:19:58,649 - transitions.core - DEBUG - Entering state finished. Processing callbacks...
+2017-11-26 23:19:58,649 - transitions.core - INFO - Entered state finished
+2017-11-26 23:19:58,649 - funcytaskengine.engine - DEBUG - {'status': 'SUCCESS', 'message': 'task_execution_finished'}
 ```
 Above shows the output of our very first test execution!!!  Output is very verbose currently.  Above lists all the state transitions that the task went through.  In the middle we can see we made a POST request to our local nsqd over its http port, and it resulted in a 200!
 
