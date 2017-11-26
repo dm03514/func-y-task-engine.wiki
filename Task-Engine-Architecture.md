@@ -19,7 +19,7 @@ These refer to the strategies application of conditions.  In single-application 
 In multi-application the fulfillment strategy can call `conditions.apply()` multiple times, handling the case where a condition is not yet applied.  In multi-application the only way for an event state to end is either a timeout (global or event-specific) or the conditions are applied successfully.
 
 ### Initiator
-Specifies an action to
+Specifies an action to execute after transitioning to an event.
 
 ### Transition Conditions
 - `initialize()` with `Valuesable`
